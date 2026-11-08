@@ -626,6 +626,12 @@ function init() {
   }
 
   exportBtn.addEventListener("click", exportCSV);
+  const postitBtn = document.getElementById("postitBtn");
+  if (postitBtn) postitBtn.addEventListener("click", printPostits);
+  window.addEventListener("afterprint", () => {
+    document.body.classList.remove("printing-postit");
+    document.getElementById("postitPrintArea")?.remove();
+  });
   const importBtn = document.getElementById("importBtn");
   const importFileInput = document.getElementById("importFileInput");
   if (importBtn && importFileInput) {
@@ -5294,6 +5300,62 @@ function loadState() {
   } catch (error) {
     return structuredClone(defaultData);
   }
+}
+
+/** Sigla da un nome ("translate" -> "TR", "assigned job" -> "AJ"). */
+function postitAbbr(name) {
+  const words = String(name ?? "").trim().split(/[\s\-_/]+/).filter(Boolean);
+  if (words.length === 0) return "?";
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return words.slice(0, 3).map((w) => w[0]).join("").toUpperCase();
+}
+
+/** Stampa un quadrato (post-it 76x76 mm, 6 per foglio A4) per alunno con
+ *  sigla sezione, voto e commento di ogni cella commentata. */
+function printPostits() {
+  const selectedClass = getSelectedClass();
+  const test = getSelectedTest();
+  if (!test || !selectedClass) return;
+  ensureTestVersions(test);
+  ensureVersionSelections();
+  const version = getVersionById(test, state.selectedTestVersionId);
+  const boxes = (selectedClass.students ?? []).flatMap((student) => {
+    const lines = [];
+    (version?.sections ?? []).forEach((section) => {
+      const sc = student.scores?.[test.id]?.[section.id];
+      const comments = sc?.comments ?? {};
+      const secAbbr = postitAbbr(section.name);
+      const direct = String(comments.direct ?? "").trim();
+      if (direct) lines.push({ tag: secAbbr, grade: sc?.direct, text: direct });
+      (section.subsections ?? []).forEach((sub) => {
+        const c = String(comments[sub.id] ?? "").trim();
+        if (!c) return;
+        lines.push({
+          tag: secAbbr + " " + postitAbbr(sub.name),
+          grade: sc?.subsections?.[sub.id],
+          text: c,
+        });
+      });
+    });
+    if (lines.length === 0) return [];
+    const body = lines
+      .map((l) => {
+        const g = l.grade === null || l.grade === undefined || l.grade === "" ? "" : " " + escapeHtml(String(l.grade));
+        return "<p><b>" + escapeHtml(l.tag) + g + "</b> " + escapeHtml(l.text) + "</p>";
+      })
+      .join("");
+    return '<div class="postit-box"><div class="postit-name">' + escapeHtml(student.name) + "</div>" + body + "</div>";
+  }).map((h) => h);
+  if (boxes.length === 0) {
+    alert("Nessun commento da stampare.");
+    return;
+  }
+  const area = document.createElement("div");
+  area.id = "postitPrintArea";
+  area.innerHTML = boxes.join("");
+  document.body.appendChild(area);
+  document.body.classList.add("printing-postit");
+  window.print();
 }
 
 function exportCSV() {
