@@ -3708,3 +3708,9 @@ h1, h2, h3 {
   body.printing-postit .postit-box p { margin: 0 0 1mm; }
   @page { margin: 8mm; }
 }
+
+/* Trascinamento colonne (⋮ dell'intestazione) */
+.header-menu-btn { cursor: grab; }
+th.section-dragging { opacity: 0.5; }
+th.drop-before { box-shadow: inset 4px 0 0 #2f7df6; }
+th.drop-after { box-shadow: inset -4px 0 0 #2f7df6; }
