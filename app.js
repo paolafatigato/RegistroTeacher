@@ -2054,6 +2054,7 @@ function renderTestTable() {
 
   const sections = activeVersion?.sections ?? [];
   let columnCounter = 0;
+  const sectionHeaderCells = [];
 
   sections.forEach((section) => {
     if (!Array.isArray(section.subsections)) {
@@ -2100,9 +2101,56 @@ function renderTestTable() {
     menuBtn.type = "button";
     menuBtn.classList.add("header-menu-btn");
     menuBtn.textContent = "⋮";
-    menuBtn.title = "Azioni sulla sezione";
+    menuBtn.title = "Clicca per il menu, trascina per spostare la colonna";
+    sectionHeaderCells.push({ th, section });
+
+    // Trascina il ⋮ per spostare la sezione (colonna) a sinistra/destra.
+    let justDragged = false;
+    menuBtn.addEventListener("mousedown", (event) => {
+      if (event.button !== 0) return;
+      const startX = event.clientX;
+      let dragging = false;
+      const onMove = (e) => {
+        if (!dragging && Math.abs(e.clientX - startX) > 5) {
+          dragging = true;
+          th.classList.add("section-dragging");
+          document.body.style.cursor = "grabbing";
+        }
+        if (!dragging) return;
+        sectionHeaderCells.forEach((c) => c.th.classList.remove("drop-before", "drop-after"));
+        const target = findSectionDropTarget(sectionHeaderCells, e.clientX);
+        if (target && target.cell.section.id !== section.id) {
+          target.cell.th.classList.add(target.after ? "drop-after" : "drop-before");
+        }
+      };
+      const onUp = (e) => {
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
+        document.body.style.cursor = "";
+        th.classList.remove("section-dragging");
+        sectionHeaderCells.forEach((c) => c.th.classList.remove("drop-before", "drop-after"));
+        if (!dragging) return;
+        justDragged = true;
+        setTimeout(() => (justDragged = false), 0);
+        const target = findSectionDropTarget(sectionHeaderCells, e.clientX);
+        if (!target || target.cell.section.id === section.id) return;
+        const list = activeVersion.sections;
+        const from = list.findIndex((s) => s.id === section.id);
+        if (from < 0) return;
+        const [moved] = list.splice(from, 1);
+        let to = list.findIndex((s) => s.id === target.cell.section.id);
+        if (target.after) to += 1;
+        list.splice(to, 0, moved);
+        saveState();
+        renderTestTable();
+      };
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    });
+
     menuBtn.addEventListener("click", (event) => {
       event.stopPropagation();
+      if (justDragged) return;
       const canFlat = section.subsections.length === 1;
       openHeaderMenu(menuBtn, [
         isFlat
@@ -3205,6 +3253,17 @@ function testHasGradesInClass(test, selectedClass) {
     const finalScore = getFinalScore(student, test);
     return finalScore !== null && finalScore > 0;
   });
+}
+
+// Trova su quale intestazione di sezione cade la x del mouse (e se in metà destra).
+function findSectionDropTarget(cells, x) {
+  for (const cell of cells) {
+    const r = cell.th.getBoundingClientRect();
+    if (x >= r.left && x <= r.right) {
+      return { cell, after: x > r.left + r.width / 2 };
+    }
+  }
+  return null;
 }
 
 function removeSectionScores(sectionId, testId) {
