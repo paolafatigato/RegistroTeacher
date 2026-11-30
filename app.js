@@ -432,7 +432,7 @@ function init() {
     });
   }
   initParentAccountDialog();
-  initParentsAccessManager();
+  // initParentsAccessManager(); // pubblicazione disattivata per ora
   initParentPreviewDialog();
 
   if (configTestSelect) {
@@ -5671,7 +5671,7 @@ function importGradesFromCSV(text) {
   });
 
   const headers = rows[0].map(norm);
-  const nameCol = headers.findIndex((h) => ["student", "studente", "alunno", "nome"].includes(h));
+  const nameCol = headers.findIndex((h) => ["student", "studente", "alunno", "nome", "pupil"].includes(h));
   if (nameCol < 0) { alert('Manca la colonna "Student".'); return; }
   const cols = [];
   const unknown = [];
@@ -6389,6 +6389,8 @@ function renderParentsView() {
   }
 
   parentsList.innerHTML = "";
+  // schede.js è caricato dopo questo file
+  if (typeof renderSchedeBar === "function") renderSchedeBar(selectedClass, selectedTest);
 
   if (!selectedTest || !selectedClass) {
     if (parentsVersionSelect) parentsVersionSelect.innerHTML = "";
@@ -6444,6 +6446,13 @@ function renderParentsView() {
       : "I genitori non vedono la griglia di valutazione. Clicca per mostrarla a tutti gli studenti della classe.";
   }
 
+  // Scheda di ogni alunno: vedi schede.js
+  if (typeof buildSchedaCard === "function") {
+    students.forEach((student) => parentsList.appendChild(buildSchedaCard(student, selectedClass, selectedTest)));
+    parentsList.querySelectorAll("textarea.scheda-card-edit").forEach(autoResizeRubricInput);
+  }
+
+  /* PUBBLICAZIONE DISATTIVATA PER ORA: vecchia scheda alunno
   students.forEach((student) => {
     const isFacilitated = isStudentFacilitated(student, selectedTest);
     const effectiveVersionId = isFacilitated && facilitatedVersionId
@@ -6587,6 +6596,7 @@ function renderParentsView() {
 
     parentsList.appendChild(card);
   });
+  */
 
   if (parentsPublishStatus) {
     parentsPublishStatus.textContent = students.length
