@@ -208,14 +208,15 @@ function schedaRows(result, test) {
     const sectionName = section.name || "Sezione";
     if (!subs.length) {
       rows.push({ key: `sec_${section.id}`, name: sectionName, section: true,
-        score: `${sc.direct ?? "—"} / ${formatScore(getSectionMax(section))}`, text: sectionComment });
+        value: sc.direct ?? "", max: formatScore(getSectionMax(section)),
+        target: { sectionId: section.id, subId: null }, text: sectionComment });
       return;
     }
     // Sezione con una sola voce: basta una riga.
     const single = subs.length === 1;
     if (!single || sectionComment) {
       rows.push({ key: `sec_${section.id}`, name: sectionName, section: true,
-        score: `${formatScore(getSectionScore(student, test, section))} / ${formatScore(getSectionMax(section))}`,
+        value: formatScore(getSectionScore(student, test, section)), max: formatScore(getSectionMax(section)),
         text: sectionComment });
     }
     const fallback = getSectionTotals(section).fallbackPerSubMax;
@@ -227,11 +228,13 @@ function schedaRows(result, test) {
       rows.push({
         key: sub.id,
         name: single ? sectionName : sub.name || "Voce",
-        score: `${score === null ? "—" : raw} / ${formatScore(getSubsectionMax(section, sub, fallback))}`,
+        value: score === null ? "" : raw, max: formatScore(getSubsectionMax(section, sub, fallback)),
+        target: { sectionId: section.id, subId: sub.id },
         text: [judgment, comment !== judgment ? comment : ""].filter(Boolean).join("\n"),
       });
     });
   });
+  rows.forEach((row) => { row.score = `${row.value === "" ? "—" : row.value} / ${row.max}`; });
   return rows;
 }
 
@@ -253,6 +256,9 @@ function schedaRubric(result, test) {
       }),
     });
   }
+  const targets = (result.version.sections ?? []).flatMap((section) =>
+    (section.subsections ?? []).map((sub) => ({ sectionId: section.id, subId: sub.id })));
+  columns.forEach((column, i) => { column.target = targets[i]; });
   return { sections: grid.sections, columns, rows };
 }
 
@@ -529,18 +535,24 @@ function buildSchedaCard(student, classItem, test) {
   const table = make("table", null, "scheda-card-table");
   const headRow = table.insertRow();
   ["Sezione", "Voto", "Commento"].forEach((text) => headRow.appendChild(make("th", text)));
+  const updates = [];
+  // Si aggiorna sul posto: ridisegnando si perderebbe il campo cliccato dopo.
+  const onScore = (target, value) => {
+    if (!setSchedaScore(ids, target, value)) return;
+    const found = schedaLookup(ids);
+    if (!found.result) {
+      renderParentsView();
+      return;
+    }
+    const model = schedaModel(found.result, found.test, found.classItem.name);
+    model.rows.forEach((row, i) => updates[i](row));
+    card.className = `parent-student-card scheda-card ${gradeTierClass(model.grade)}`;
+    head.querySelector(".scheda-card-grade").textContent = `Voto ${model.grade}`;
+  };
   schedaModel(result, test, classItem.name).rows.forEach((row) => {
     const tr = table.insertRow();
     if (row.section) tr.className = "is-section";
-    tr.appendChild(make("td", row.name));
-    tr.appendChild(make("td", row.score));
-    const cell = make("td", null, row.edited ? "is-edited" : "");
-    cell.appendChild(editor(row.text, "—", (value) => {
-      const custom = value === row.auto ? undefined : value;
-      setSchedaEdit(ids, "comments", custom, row.key);
-      cell.classList.toggle("is-edited", custom !== undefined);
-    }));
-    tr.appendChild(cell);
+    updates.push(schedaTableRow(tr, row, { ids: () => ids, editor, onScore }));
   });
   card.appendChild(table);
   return card;
@@ -567,6 +579,87 @@ function setSchedaEdit(ids, key, value, rowKey) {
   if (value === undefined) delete target[name];
   else target[name] = value;
   saveState();
+}
+
+/** Cambia il voto vero (quello di Valutazione). false se non è cambiato nulla. */
+function setSchedaScore(ids, target, value) {
+  const { student, test } = schedaLookup(ids);
+  if (!student || !test) return false;
+  ensureScoreStore(student, test.id, target.sectionId);
+  const store = student.scores[test.id][target.sectionId];
+  const holder = target.subId ? store.subsections : store;
+  const key = target.subId || "direct";
+  if (parseNumber(holder[key]) === value) return false;
+  holder[key] = value;
+  saveState();
+  renderTestTable();
+  return true;
+}
+
+/** Cella "Voto": il numero si clicca e si cambia, "/ max" resta in grigio. */
+function schedaScoreCell(cell, row, onChange) {
+  cell.classList.add("scheda-score");
+  const max = document.createElement("span");
+  max.className = "scheda-max";
+  max.textContent = `/ ${row.max}`;
+  if (!row.target) {
+    const total = document.createElement("span");
+    total.className = "scheda-total";
+    cell.append(total, max);
+    return (next) => { total.textContent = next.value; };
+  }
+  const input = document.createElement("input");
+  input.type = "text";
+  input.inputMode = "decimal";
+  input.className = "scheda-score-input";
+  input.placeholder = "—";
+  input.title = `Clicca per cambiare il voto (da 0 a ${row.max}), anche in Valutazione`;
+  input.setAttribute("aria-label", `Voto ${row.name}`);
+  let current = String(row.value);
+  input.addEventListener("focus", () => input.select());
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") input.blur();
+  });
+  input.addEventListener("change", () => {
+    const text = input.value.trim().replace(",", ".");
+    let value = parseNumber(text);
+    if (text !== "" && value === null) {
+      input.value = current;
+      return;
+    }
+    if (value !== null) value = Math.max(0, Math.min(value, Number(row.max) || value));
+    input.value = value ?? "";
+    onChange(row.target, value);
+  });
+  cell.append(input, max);
+  return (next) => {
+    current = String(next.value);
+    input.value = current;
+  };
+}
+
+/** Riga di una tabella (scheda o anteprima); restituisce come aggiornarla. */
+function schedaTableRow(tr, row, { ids, editor, onScore }) {
+  tr.insertCell().textContent = row.name;
+  const showScore = schedaScoreCell(tr.insertCell(), row, onScore);
+  const cell = tr.insertCell();
+  let auto = row.auto;
+  const area = editor(row.text, "—", (value) => {
+    const custom = value === auto ? undefined : value;
+    setSchedaEdit(ids(), "comments", custom, row.key);
+    cell.classList.toggle("is-edited", custom !== undefined);
+  });
+  cell.appendChild(area);
+  const update = (next) => {
+    auto = next.auto;
+    showScore(next);
+    area.value = next.text;
+    cell.classList.toggle("is-edited", next.edited);
+    autoResizeRubricInput(area);
+  };
+  showScore(row);
+  cell.classList.toggle("is-edited", row.edited);
+  return update;
 }
 
 function renderSchedaPreview() {
@@ -613,28 +706,42 @@ function renderSchedaPreview() {
     saveState();
   }));
 
-  page.appendChild(make("div", `Voto: ${model.grade} / 10`, "scheda-grade"));
-  if (model.bonusText) page.appendChild(make("em", model.bonusText));
-  if (result.missing) {
-    page.appendChild(make("div", `⚠️ ${result.missing} voci senza voto, contano 0 (avviso solo per te)`, "scheda-warning"));
-  }
+  const updates = []; // da rifare quando cambia un voto
+  const onScore = (target, value) => {
+    if (!setSchedaScore(schedaPreview, target, value)) return;
+    const found = schedaLookup(schedaPreview);
+    if (!found.result) {
+      renderSchedaPreview();
+      return;
+    }
+    const next = schedaModel(found.result, found.test, found.classItem.name);
+    updates.forEach((update) => update(next, found.result));
+  };
+
+  const grade = make("div", null, "scheda-grade");
+  const bonusLine = make("em");
+  const warning = make("div", null, "scheda-warning");
+  const showTotals = (next, res) => {
+    grade.textContent = "";
+    grade.append(`Voto: ${next.grade} `, make("span", "/ 10", "scheda-max"));
+    bonusLine.textContent = next.bonusText;
+    bonusLine.hidden = !next.bonusText;
+    warning.textContent = `⚠️ ${res.missing} voci senza voto, contano 0 (avviso solo per te)`;
+    warning.hidden = !res.missing;
+  };
+  showTotals(model, result);
+  updates.push(showTotals);
+  page.append(grade, bonusLine, warning);
 
   page.appendChild(make("h4", "Voti e commenti"));
   const table = make("table");
   const headRow = table.insertRow();
   ["Voce", "Voto", "Giudizio e commento"].forEach((text) => headRow.appendChild(make("th", text)));
-  model.rows.forEach((row) => {
+  model.rows.forEach((row, i) => {
     const tr = table.insertRow();
     if (row.section) tr.className = "scheda-section";
-    tr.appendChild(make("td", row.name));
-    tr.appendChild(make("td", row.score));
-    const cell = make("td", null, row.edited ? "is-edited" : "");
-    cell.appendChild(editor(row.text, "—", (value) => {
-      const custom = value === row.auto ? undefined : value;
-      setSchedaEdit(schedaPreview, "comments", custom, row.key);
-      cell.classList.toggle("is-edited", custom !== undefined);
-    }));
-    tr.appendChild(cell);
+    const update = schedaTableRow(tr, row, { ids: () => schedaPreview, editor, onScore });
+    updates.push((next) => update(next.rows[i]));
   });
   page.appendChild(table);
 
@@ -642,37 +749,82 @@ function renderSchedaPreview() {
   page.appendChild(editor(model.note, "Aggiungi una nota personale…", (value) =>
     setSchedaEdit(schedaPreview, "note", value || undefined)));
 
-  if (model.redo) {
-    page.appendChild(make("h4", "Da rifare"));
-    page.appendChild(editor(model.redoNote, "Vuoto = nessun invito", (value) => {
+  const redoBox = make("div");
+  redoBox.hidden = !model.redo;
+  updates.push((next) => {
+    redoBox.hidden = !next.redo;
+    redoBox.querySelectorAll("textarea").forEach(autoResizeRubricInput);
+  });
+  {
+    redoBox.appendChild(make("h4", "Da rifare"));
+    redoBox.appendChild(editor(model.redoNote, "Vuoto = nessun invito", (value) => {
       const found = schedaLookup(schedaPreview);
       if (!found.test) return;
       setSchedaEdit(schedaPreview, "redo", value === schedaRedoDefault(found.test) ? undefined : value);
     }));
   }
+  page.appendChild(redoBox);
   paper.appendChild(page);
 
   if (model.showRubric) {
     const sheet = make("div", null, "scheda-page scheda-page--wide");
     sheet.appendChild(make("h4", "Griglia di valutazione (in giallo il tuo livello)"));
-    const grid = make("table", null, "scheda-rubric");
-    const sectionRow = grid.insertRow();
-    const subRow = grid.insertRow();
-    const voteTh = make("th", "Voto");
-    voteTh.rowSpan = 2;
-    sectionRow.appendChild(voteTh);
-    model.rubric.sections.forEach((section) => {
-      const th = make("th", section.name);
-      th.colSpan = section.subsections.length;
-      sectionRow.appendChild(th);
-      section.subsections.forEach((sub) => subRow.appendChild(make("th", `${sub.name} /${sub.max}`)));
-    });
-    model.rubric.rows.forEach((row) => {
-      const tr = grid.insertRow();
-      tr.appendChild(make("th", row.vote));
-      row.cells.forEach((cell) => tr.appendChild(make("td", cell.text, cell.mine ? "is-mine" : "")));
-    });
-    sheet.appendChild(grid);
+    sheet.appendChild(make("div", "Clicca una casella per dare quel voto (cambia anche in Valutazione).", "scheda-grid-hint"));
+    let grid = null;
+    let shownVotes = "";
+    let cells = [];
+    const showGrid = ({ rubric }) => {
+      if (!rubric) return;
+      const votes = rubric.rows.map((row) => row.vote).join();
+      // Stesse righe: si cambiano solo le caselle, senza ricreare la tabella.
+      if (votes !== shownVotes) {
+        shownVotes = votes;
+        cells = [];
+        const table = make("table", null, "scheda-rubric");
+        const sectionRow = table.insertRow();
+        const subRow = table.insertRow();
+        const voteTh = make("th", "Voto");
+        voteTh.rowSpan = 2;
+        sectionRow.appendChild(voteTh);
+        rubric.sections.forEach((section) => {
+          const th = make("th", section.name);
+          th.colSpan = section.subsections.length;
+          sectionRow.appendChild(th);
+          section.subsections.forEach((sub) => {
+            const subTh = make("th", `${sub.name} `);
+            subTh.appendChild(make("span", `/${sub.max}`, "scheda-max"));
+            subRow.appendChild(subTh);
+          });
+        });
+        rubric.rows.forEach((row) => {
+          const tr = table.insertRow();
+          tr.appendChild(make("th", row.vote));
+          cells.push(rubric.columns.map((column) => {
+            const td = tr.insertCell();
+            if (row.vote <= column.max) {
+              td.classList.add("is-clickable");
+              td.tabIndex = 0;
+              td.addEventListener("click", () => onScore(column.target, row.vote));
+              td.addEventListener("keydown", (event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                onScore(column.target, row.vote);
+              });
+            }
+            return td;
+          }));
+        });
+        if (grid) grid.replaceWith(table);
+        else sheet.appendChild(table);
+        grid = table;
+      }
+      rubric.rows.forEach((row, y) => row.cells.forEach((cell, x) => {
+        cells[y][x].textContent = cell.text;
+        cells[y][x].classList.toggle("is-mine", cell.mine);
+      }));
+    };
+    showGrid(model);
+    updates.push(showGrid);
     paper.appendChild(sheet);
   }
   paper.querySelectorAll("textarea.scheda-edit").forEach(autoResizeRubricInput);

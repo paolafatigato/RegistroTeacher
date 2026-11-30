@@ -1258,6 +1258,62 @@ h1, h2, h3 {
   box-shadow: inset 0 0 0 2px var(--flame-orange);
 }
 
+/* Voti modificabili nelle schede e nell'anteprima */
+.scheda-score {
+  white-space: nowrap;
+}
+
+.scheda-score-input {
+  width: 3.6em;
+  box-sizing: border-box;
+  padding: 2px 4px;
+  margin-right: 4px;
+  border: 1.5px solid #d6d6dc;
+  border-radius: 6px;
+  background: var(--white);
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.scheda-score-input:hover {
+  border-color: var(--glaucous);
+}
+
+.scheda-score-input:focus {
+  outline: 2px solid var(--glaucous);
+  border-color: transparent;
+  cursor: text;
+}
+
+.scheda-total {
+  margin-right: 4px;
+  padding: 0 5px;
+}
+
+.scheda-max {
+  color: #a9a9b2;
+  font-weight: 400;
+}
+
+.scheda-grid-hint {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: #8a8a92;
+}
+
+.scheda-rubric td.is-clickable {
+  cursor: pointer;
+}
+
+.scheda-rubric td.is-clickable:hover,
+.scheda-rubric td.is-clickable:focus-visible {
+  outline: 2px solid var(--glaucous);
+  outline-offset: -2px;
+}
+
 .scheda-edit {
   display: block;
   width: 100%;
