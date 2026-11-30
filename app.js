@@ -384,13 +384,8 @@ function init() {
     });
   }
   if (rubricPrintBtn) {
-    rubricPrintBtn.addEventListener("click", () => {
-      document.body.classList.add("printing-rubric");
-      window.print();
-    });
-    window.addEventListener("afterprint", () => {
-      document.body.classList.remove("printing-rubric");
-    });
+    rubricPrintBtn.addEventListener("click", printRubricSheet);
+    window.addEventListener("afterprint", removeRubricSheet);
   }
   if (rubricView) {
     initRubricClipboard();
@@ -3541,6 +3536,103 @@ function renderRubricGrid() {
   }
   rubricTable.appendChild(tbody);
   rubricTable.querySelectorAll("textarea.rubric-input").forEach(autoResizeRubricInput);
+}
+
+// ── Stampa della griglia: un solo foglio A4 orizzontale ──
+//  Si costruisce una tabella pulita (senza campi di testo) direttamente nel
+//  body; i voti 0–4 escono come righe sottili e il corpo del testo si riduce
+//  finché tutto sta nella pagina.
+function removeRubricSheet() {
+  document.getElementById("rubricPrintSheet")?.remove();
+  document.getElementById("rubricPageStyle")?.remove();
+  document.body.classList.remove("printing-rubric");
+}
+
+function buildRubricSheet(version, title) {
+  const make = (tag, text, className) => {
+    const el = document.createElement(tag);
+    if (text != null) el.textContent = text;
+    if (className) el.className = className;
+    return el;
+  };
+  const sheet = make("div");
+  sheet.id = "rubricPrintSheet";
+  sheet.appendChild(make("h1", title));
+
+  const table = make("table");
+  const columns = getRubricColumns();
+  const colgroup = make("colgroup");
+  colgroup.appendChild(make("col", null, "rps-vote-col"));
+  columns.forEach(() => colgroup.appendChild(make("col")));
+  table.appendChild(colgroup);
+
+  const thead = make("thead");
+  const sectionRow = make("tr");
+  const subRow = make("tr");
+  const voteTh = make("th", "Voto");
+  voteTh.rowSpan = 2;
+  sectionRow.appendChild(voteTh);
+  const dividers = new Set(); // colonne che chiudono una sezione
+  let count = 0;
+  (version.sections ?? []).forEach((section) => {
+    const subs = section.subsections ?? [];
+    if (!subs.length) return;
+    const th = make("th", section.name || "Sezione", "rps-divider");
+    th.colSpan = subs.length;
+    sectionRow.appendChild(th);
+    subs.forEach((sub) => {
+      const max = columns[count]?.max;
+      subRow.appendChild(make("th", `${sub.name || "Sub"} /${max}`, "rps-sub"));
+      count++;
+    });
+    subRow.lastChild.classList.add("rps-divider");
+    dividers.add(count - 1);
+  });
+  thead.append(sectionRow, subRow);
+  table.appendChild(thead);
+
+  const tbody = make("tbody");
+  const topVote = Math.max(0, ...columns.map((c) => Math.ceil(c.max)));
+  for (let vote = 0; vote <= topVote; vote++) {
+    const row = make("tr", null, vote <= 4 ? "rps-low" : "");
+    row.appendChild(make("th", vote));
+    columns.forEach((column, col) => {
+      const text = vote > column.max ? "—" : getRubricValue(vote, col);
+      row.appendChild(make("td", text, dividers.has(col) ? "rps-divider" : ""));
+    });
+    tbody.appendChild(row);
+  }
+  table.appendChild(tbody);
+  sheet.appendChild(table);
+  return sheet;
+}
+
+function printRubricSheet() {
+  commitActiveRubricInput();
+  removeRubricSheet();
+  const test = getSelectedTest();
+  if (!test) return;
+  const version = getVersionById(test, state.selectedTestVersionId) ?? getDefaultVersion(test);
+  if (!version) return;
+
+  const pageStyle = document.createElement("style");
+  pageStyle.id = "rubricPageStyle";
+  pageStyle.textContent = "@page { size: A4 landscape; margin: 7mm; }";
+  document.head.appendChild(pageStyle);
+
+  const sheet = buildRubricSheet(version, rubricPrintTitle?.textContent || "Griglia di valutazione");
+  document.body.appendChild(sheet);
+  document.body.classList.add("printing-rubric");
+
+  // Area utile: 283 × 196 mm (con un piccolo margine di sicurezza in altezza).
+  const maxHeight = (190 * 96) / 25.4;
+  let size = 10;
+  sheet.style.fontSize = `${size}pt`;
+  while (sheet.offsetHeight > maxHeight && size > 4) {
+    size -= 0.25;
+    sheet.style.fontSize = `${size}pt`;
+  }
+  window.print();
 }
 
 /** Adatta l'altezza della cella al testo (fallback dove manca `field-sizing: content`). */
