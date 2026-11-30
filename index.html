@@ -257,6 +257,7 @@
         </div>
       </div>
 
+      <!-- PUBBLICAZIONE DISATTIVATA PER ORA: scelta di cosa vede il genitore
       <p class="paste-hint">
         💡 Il <strong>voto finale</strong> e il <strong>commento</strong> sono sempre visibili al genitore.
         Per le sezioni, scegli un'unica modalità valida per tutta la verifica:
@@ -270,9 +271,28 @@
         <span id="parentsClassDefaultStatus" class="parents-class-default-status"></span>
         <button id="parentsRubricToggleBtn" type="button" class="parent-rubric-toggle-btn"></button>
       </div>
+      -->
+
+      <div id="schedeBar" class="schede-bar" hidden>
+        <h3>📄 Schede di valutazione (documenti Word)</h3>
+        <div class="field">
+          <label for="schedeTask">Il compito richiesto (all'inizio di ogni documento — facoltativo)</label>
+          <textarea id="schedeTask" rows="3" placeholder="Spiega che cosa dovevano fare…"></textarea>
+        </div>
+        <div class="field">
+          <label for="schedeRedo">Invito a rifare il compito (solo per i voti sotto il 6)</label>
+          <textarea id="schedeRedo" rows="2"></textarea>
+        </div>
+        <div class="schede-bar-actions">
+          <label class="schede-check"><input type="checkbox" id="schedeRubric"> Nei documenti tutti vedono la griglia</label>
+          <button id="schedeDownloadBtn" class="btn btn-primary" type="button"></button>
+          <span id="schedeStatus" class="parents-class-default-status"></span>
+        </div>
+      </div>
 
       <div id="parentsList" class="parents-list"></div>
 
+      <!-- PUBBLICAZIONE DISATTIVATA PER ORA: pubblica, accessi e richieste
       <div class="parents-publish-bar">
         <span id="parentsPublishStatus" class="parents-publish-status"></span>
         <button id="publishParentsBtn" class="btn btn-primary">📢 Pubblica per i genitori</button>
@@ -304,6 +324,7 @@
         </div>
         <div id="parentsAccessRequestsList" class="parents-accounts-list"></div>
       </div>
+      -->
     </section>
 
   </main>
@@ -325,6 +346,22 @@
         <button id="commentSaveBtn" class="btn btn-primary">Salva</button>
       </div>
     </div>
+  </dialog>
+
+  <!-- Anteprima modificabile del documento di valutazione (vedi schede.js) -->
+  <dialog id="schedaDialog">
+    <div class="scheda-toolbar">
+      <button id="schedaPrevBtn" class="btn btn-secondary btn-small" type="button" aria-label="Alunno precedente">◀</button>
+      <strong id="schedaTitle"></strong>
+      <button id="schedaNextBtn" class="btn btn-secondary btn-small" type="button" aria-label="Alunno successivo">▶</button>
+      <label class="schede-check"><input type="checkbox" id="schedaRubric"> Vede la griglia</label>
+      <span class="scheda-spacer"></span>
+      <button id="schedaResetBtn" class="btn btn-secondary btn-small" type="button">↩️ Testo automatico</button>
+      <button id="schedaDownloadBtn" class="btn btn-primary btn-small" type="button">⬇️ Scarica Word</button>
+      <button id="schedaCloseBtn" class="btn btn-secondary btn-small" type="button">Chiudi</button>
+    </div>
+    <p class="scheda-help">Clicca nei riquadri per modificare: si salva da solo e cambia solo il documento, non i voti. Il bordo arancione segna i commenti modificati.</p>
+    <div id="schedaPaper" class="scheda-paper"></div>
   </dialog>
 
   <footer class="app-footer">
@@ -378,4 +415,6 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 
   <script src="app.js"></script>
+  <script src="schede.js"></script>
+  <script src="textbook-verifiche.js"></script>
 </html>

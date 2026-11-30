@@ -996,6 +996,290 @@ h1, h2, h3 {
   justify-content: flex-end;
 }
 
+/* ── Schede di valutazione (vista Genitori) ────────────────────────── */
+.schede-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1.5px solid #e6d3d7;
+  border-radius: 12px;
+}
+
+.schede-bar[hidden] {
+  display: none;
+}
+
+.schede-bar h3 {
+  margin: 0;
+}
+
+.schede-bar textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid #e6d3d7;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.schede-bar-actions,
+.scheda-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.schede-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+
+#schedaDialog {
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 0;
+  box-shadow: var(--shadow-lift);
+  width: min(1100px, 96vw);
+  max-width: 96vw;
+  height: 92vh;
+}
+
+#schedaDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+#schedaDialog::backdrop {
+  background: rgba(36, 36, 36, 0.45);
+}
+
+.scheda-toolbar {
+  padding: 12px 16px 6px;
+}
+
+.scheda-spacer {
+  flex: 1;
+}
+
+.scheda-help {
+  margin: 0;
+  padding: 0 16px 10px;
+  font-size: 12.5px;
+  opacity: 0.7;
+}
+
+.scheda-paper {
+  flex: 1;
+  overflow: auto;
+  padding: 18px;
+  background: #d9d9de;
+}
+
+.scheda-page {
+  max-width: 794px;
+  margin: 0 auto 18px;
+  padding: 44px 52px;
+  background: #fff;
+  color: #111;
+  font-family: Calibri, Arial, sans-serif;
+  font-size: 14.5px;
+  box-shadow: var(--shadow-soft);
+}
+
+.scheda-page--wide {
+  max-width: 1040px;
+}
+
+.scheda-page h2,
+.scheda-page h4 {
+  color: #1f4e79;
+}
+
+.scheda-page h2 {
+  margin: 0 0 8px;
+}
+
+.scheda-page h4 {
+  margin: 18px 0 8px;
+  font-size: 16px;
+}
+
+.scheda-grade {
+  margin-top: 18px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.scheda-warning {
+  color: #a30b37;
+  font-size: 13px;
+}
+
+.scheda-page table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.scheda-page th,
+.scheda-page td {
+  border: 1px solid #808080;
+  padding: 5px 8px;
+  text-align: left;
+  vertical-align: top;
+  text-transform: none;
+}
+
+.scheda-page th {
+  background: #d9e2f3;
+  color: #111;
+}
+
+.scheda-page table:not(.scheda-rubric) td:nth-child(2) {
+  white-space: nowrap;
+}
+
+.scheda-page table:not(.scheda-rubric) td:last-child {
+  width: 68%;
+}
+
+.scheda-section td {
+  background: #f2f2f2;
+  font-weight: 700;
+}
+
+.scheda-page td.is-edited {
+  box-shadow: inset 0 0 0 2px var(--flame-orange);
+}
+
+.scheda-page .scheda-rubric {
+  font-size: 12px;
+}
+
+.scheda-rubric td {
+  white-space: pre-wrap;
+}
+
+.scheda-page .scheda-rubric td.is-mine {
+  background: #ffe699;
+  font-weight: 700;
+}
+
+/* Scheda alunno: il bordo prende il colore del voto */
+.parent-student-card.scheda-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 3px solid #c8c8cc;
+  border-left-width: 10px;
+}
+
+.parent-student-card.scheda-card.grade-tier-good { border-color: #3f784c; }
+.parent-student-card.scheda-card.grade-tier-ok { border-color: #d9a514; }
+.parent-student-card.scheda-card.grade-tier-bad { border-color: #a30b37; }
+
+/* le classi grade-tier-* colorano lo sfondo: qui serve solo il bordo */
+.parent-student-card.scheda-card[class*="grade-tier-"] {
+  background: var(--white);
+  color: inherit;
+}
+
+.scheda-card .parent-student-head {
+  margin-bottom: 0;
+}
+
+.scheda-card-grade {
+  margin-right: auto;
+  font-weight: 700;
+}
+
+.scheda-card-edit {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2.4em;
+  padding: 7px 10px;
+  border: 1.5px solid #e2e2e6;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 14px;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+
+.scheda-card-edit:focus {
+  outline: 2px solid var(--glaucous);
+  border-color: transparent;
+}
+
+.scheda-card-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.scheda-card-table th,
+.scheda-card-table td {
+  border: 1px solid #e2e2e6;
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  text-transform: none;
+}
+
+.scheda-card-table td:first-child {
+  width: 20%;
+  font-weight: 600;
+}
+
+.scheda-card-table td:nth-child(2) {
+  width: 90px;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.scheda-card-table tr.is-section td {
+  background: #f2f2f5;
+}
+
+.scheda-card-table td .scheda-card-edit {
+  border-color: transparent;
+  background: transparent;
+}
+
+.scheda-card-table td.is-edited {
+  box-shadow: inset 0 0 0 2px var(--flame-orange);
+}
+
+.scheda-edit {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 2em;
+  padding: 3px 5px;
+  border: 1px dashed #c5c5cc;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-weight: 400;
+  color: inherit;
+  resize: none;
+  overflow: hidden;
+  field-sizing: content;
+}
+
+.scheda-edit:focus {
+  outline: 2px solid var(--glaucous);
+  border-color: transparent;
+}
+
 .grade-table .student-cell input {
   text-align: left;
   font-weight: 600;
