@@ -3018,48 +3018,91 @@ h1, h2, h3 {
   color: #bbb;
 }
 
-/* ── Stampa: nasconde tutta la pagina e mostra solo #rubricPrintArea ──
-   Trucco classico: tutto invisibile, poi solo l'area voluta (e i suoi
-   discendenti) tornano visibili e vengono riposizionati in cima al foglio. */
+/* ── Stampa: si stampa solo #rubricPrintSheet (creato da printRubricSheet
+   in app.js), su un unico A4 orizzontale. Fuori dalla stampa resta fuori
+   schermo: serve solo a misurarne l'altezza. ── */
+#rubricPrintSheet {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 282mm;
+  line-height: 1.2;
+  color: #000;
+}
+
+#rubricPrintSheet h1 {
+  margin: 0 0 2mm;
+  font-size: 1.4em;
+  color: #6d86c8;
+}
+
+#rubricPrintSheet table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+#rubricPrintSheet .rps-vote-col {
+  width: 13mm;
+}
+
+#rubricPrintSheet th,
+#rubricPrintSheet td {
+  border: 0.2mm solid #b9b9c4;
+  padding: 1.2mm 1.4mm;
+  vertical-align: middle;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+#rubricPrintSheet thead th {
+  white-space: normal;
+  overflow-wrap: normal;
+  padding-left: 0.6mm;
+  padding-right: 0.6mm;
+  background: #6d86c8;
+  color: #fff;
+  text-align: center;
+}
+
+#rubricPrintSheet thead th.rps-sub {
+  background: #ffd1d8;
+  color: #000;
+}
+
+#rubricPrintSheet tbody th {
+  text-align: center;
+  background: #eef1f9;
+}
+
+#rubricPrintSheet .rps-divider {
+  border-right: 0.5mm solid #e8909e;
+}
+
+/* Voti 0–4: righe sottili */
+#rubricPrintSheet tr.rps-low th,
+#rubricPrintSheet tr.rps-low td {
+  padding-top: 0.4mm;
+  padding-bottom: 0.4mm;
+  font-size: 0.75em;
+  line-height: 1.05;
+}
+
 @media print {
-  body.printing-rubric * {
-    visibility: hidden;
+  body.printing-rubric {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    background: #fff !important;
   }
-  body.printing-rubric #rubricPrintArea,
-  body.printing-rubric #rubricPrintArea * {
-    visibility: visible;
-  }
-  body.printing-rubric #rubricPrintArea {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-  }
-  body.printing-rubric .rubric-table {
-    min-width: 0;
-    width: 100%;
-    font-size: 12px;
-  }
-  body.printing-rubric .rubric-table input,
-  body.printing-rubric .rubric-table textarea {
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  body.printing-rubric .rubric-table td.rubric-cell-selected {
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-  /* Il placeholder "Giudizio…" è solo un aiuto in editing: in stampa deve
-     restare invisibile, così le celle senza giudizio escono vuote invece
-     di mostrare il segnaposto. */
-  body.printing-rubric .rubric-table input::placeholder,
-  body.printing-rubric .rubric-table textarea::placeholder {
-    color: transparent !important;
-  }
-  body.printing-rubric .subsection-remove,
-  body.printing-rubric .section-add-btn {
+  body.printing-rubric > *:not(#rubricPrintSheet) {
     display: none !important;
+  }
+  body.printing-rubric #rubricPrintSheet {
+    position: static;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 
