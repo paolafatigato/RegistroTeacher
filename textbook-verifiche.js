@@ -5,6 +5,7 @@
 // Se una griglia cambia nel libro, va cambiata anche qui:
 //   Sonnet 130 orale  → pagina [scaf-shk-oral]
 //   Sonetto scritto   → pagina [scaf-shk-sw-grid]
+//   Present simple conversazione → pagina [scaf-ps-oral] (oral-exam.js, il suo CSV ha questi nomi)
 //   Orwell orale      → capitoli/orwell/orwell-oral.js (i nomi delle colonne
 //                       sono gli stessi del suo CSV, così i voti si importano)
 // Per aggiungerne una: un nuovo oggetto in TEXTBOOK_TESTS. In "bands" la chiave
@@ -42,6 +43,16 @@
         ["Content", { "10": "all the facts to know + details, linked with because / so", "9 8": "almost all the facts to know + some details", "7 6": "most of the facts to know, a few gaps", "5": "few facts, many gaps", "4": "can’t answer" }],
         ["Language", { "10": "past simple always right, rich vocabulary", "9 8": "a few mistakes", "7 6": "mistakes, but you understand", "5": "many mistakes", "4": "only single words" }],
         ["Fluency", { "10": "fluent and clear", "9 8": "some pauses", "7 6": "slow, needs some help", "5": "very slow, needs a lot of help", "4": "doesn’t answer" }],
+      ],
+    },
+    {
+      title: "Present simple · Conversation",
+      category: "Speaking",
+      section: "Present simple",
+      criteria: [
+        ["Grammar", { "10": "sempre corretto (do / does, -s, to be / have)", "9 8": "pochi errori", "7 6": "errori, ma si capisce", "5": "molti errori", "4": "solo parole isolate / parla in italiano" }],
+        ["Pronunciation", { "10": "chiara e naturale", "9 8": "poche parole sbagliate, si capisce bene", "7 6": "diverse parole sbagliate, serve sforzo per capire", "5": "molte parole sbagliate, difficile da capire", "4": "non si capisce" }],
+        ["Fluency & speech", { "10": "scorrevole, parla molto, aggiunge dettagli senza che glielo si chieda", "9 8": "qualche pausa, risposte complete con qualche dettaglio", "7 6": "lenta, risposte brevi (1–2 frasi), serve un po’ di aiuto; se risponde prima in italiano e poi traduce: 5–6", "5": "molto lenta, risposte di una parola, serve molto aiuto; se risponde prima in italiano e poi traduce: 5–6", "4": "quasi in silenzio, non risponde" }],
       ],
     },
   ];
