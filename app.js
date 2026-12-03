@@ -5646,6 +5646,16 @@ function importGradesFromCSV(text) {
     });
   };
 
+  // Il CSV ha meno parole del registro (es. solo "Tarek" per "Tarek R."): ogni parola del CSV
+  // deve essere una parola del nome dell'alunno (o la sua iniziale).
+  const matchesFirstName = (student, csvName) => {
+    const csvTokens = tokens(csvName);
+    return csvTokens.length > 0 && [student.name, student.id].some((label) => {
+      const own = tokens(label);
+      return csvTokens.every((c) => own.some((tok) => (c.length === 1 ? tok.startsWith(c) : tok === c)));
+    });
+  };
+
   // Colonna -> elenco di destinazioni { section, sub }. Si accetta "Sezione - Sottosezione",
   // il solo nome della sottosezione o il solo nome della sezione (se è univoco).
   // Se più sottosezioni della stessa sezione hanno lo stesso nome, l'export produce
@@ -5697,8 +5707,19 @@ function importGradesFromCSV(text) {
   const seenAmbiguous = {};
   rows.slice(1).forEach((r) => {
     const name = r[nameCol];
-    const found = selectedClass.students.filter((s) => matchesStudent(s, name));
+    let found = selectedClass.students.filter((s) => matchesStudent(s, name));
+    // Solo il nome (senza cognome): vale se nella classe c'è un solo alunno con quel nome.
+    // Se ce ne sono di più non si indovina: finisce tra i "non trovati" (serve il cognome).
+    let firstNameOnly = false;
+    if (!found.length) {
+      found = selectedClass.students.filter((s) => matchesFirstName(s, name));
+      firstNameOnly = found.length > 1;
+    }
     let student = found.length === 1 ? found[0] : null;
+    if (firstNameOnly) {
+      notFound.push(`${name} (più alunni con questo nome: aggiungi l'iniziale del cognome)`);
+      return;
+    }
     if (found.length > 1) {
       // Compagni con lo stesso nome (es. due "Leonardo F."): si assegnano per ordine di riga
       const groupKey = found.map((s) => s.id).join("|");

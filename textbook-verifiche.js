@@ -51,8 +51,8 @@
       section: "Present simple",
       criteria: [
         ["Grammar", { "10": "sempre corretto (do / does, -s, to be / have)", "9 8": "pochi errori", "7 6": "errori, ma si capisce", "5": "molti errori", "4": "solo parole isolate / parla in italiano" }],
-        ["Pronunciation", { "10": "chiara e naturale", "9 8": "poche parole sbagliate, si capisce bene", "7 6": "diverse parole sbagliate, serve sforzo per capire", "5": "molte parole sbagliate, difficile da capire", "4": "non si capisce" }],
-        ["Fluency & speech", { "10": "scorrevole, parla molto, aggiunge dettagli senza che glielo si chieda", "9 8": "qualche pausa, risposte complete con qualche dettaglio", "7 6": "lenta, risposte brevi (1–2 frasi), serve un po’ di aiuto; se risponde prima in italiano e poi traduce: 5–6", "5": "molto lenta, risposte di una parola, serve molto aiuto; se risponde prima in italiano e poi traduce: 5–6", "4": "quasi in silenzio, non risponde" }],
+        ["Content", { "10": "risponde a tutte le domande viola, con risposte complete e pertinenti", "9 8": "risponde a tutte, qualche informazione manca", "7 6": "risponde, ma in modo parziale o serve aiuto", "5": "risponde a poche domande, o con una parola", "4": "non risponde" }],
+        ["Fluency", { "10": "scorrevole: amplia e argomenta ogni risposta (perché, esempi) senza che glielo si chieda", "9 8": "qualche pausa; amplia e argomenta quasi sempre", "7 6": "lenta; risposte brevi (1–2 frasi), risponde e basta, non argomenta; serve un po’ di aiuto; se risponde prima in italiano e poi traduce: 5–6", "5": "molto lenta, risposte di una parola, serve molto aiuto; se risponde prima in italiano e poi traduce: 5–6", "4": "quasi in silenzio" }],
       ],
     },
   ];
