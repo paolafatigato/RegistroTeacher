@@ -4097,3 +4097,30 @@ h1, h2, h3 {
 th.section-dragging { opacity: 0.5; }
 th.drop-before { box-shadow: inset 4px 0 0 #2f7df6; }
 th.drop-after { box-shadow: inset -4px 0 0 #2f7df6; }
+
+/* ===== Codici PDP: asterisco e finestre (solo insegnante, vedi pdp.js) ===== */
+/* triangolino nell'angolo della cella (come il commento di Excel): non occupa spazio, il nome resta com'era */
+.student-cell:has(> .pdp-star), .scheda-card .parent-student-head:has(> .pdp-star) { position: relative; }
+.pdp-star { position: absolute; top: 0; right: 0; width: 11px; height: 11px; padding: 0; border: 0; background: var(--glaucous); clip-path: polygon(0 0, 100% 0, 100% 100%); font-size: 0; cursor: pointer; z-index: 3; }
+.pdp-star:hover { background: var(--glaucous-dark); width: 14px; height: 14px; }
+.pdp-star.is-empty { background: rgba(109, 134, 200, 0.28); }
+.pdp-star.is-empty:hover { background: rgba(109, 134, 200, 0.6); }
+.parent-student-head > .pdp-star { top: 2px; right: 2px; }
+.pdp-dialog { max-width: 560px; width: 92vw; padding: 0; border: 0; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.pdp-dialog::backdrop { background: rgba(0,0,0,.35); }
+.pdp-dialog-inner { padding: 18px 22px; }
+.pdp-dialog-inner h3 { margin: 0 0 4px; }
+.pdp-dialog-inner h4 { margin: 14px 0 4px; color: var(--glaucous-dark); }
+.pdp-private { margin: 0 0 8px; font-size: 13px; color: #888; }
+.pdp-none { color: #888; }
+.pdp-list-view { margin: 0; padding-left: 18px; }
+.pdp-list-view li { margin-bottom: 3px; }
+.pdp-list-view b, .pdp-check b { color: var(--glaucous-dark); }
+.pdp-edit-scroll { max-height: 55vh; overflow-y: auto; padding-right: 6px; }
+.pdp-check { display: flex; gap: 6px; align-items: baseline; padding: 2px 0; font-size: 14px; cursor: pointer; }
+.pdp-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.pdp-import-text { width: 100%; box-sizing: border-box; margin-bottom: 8px; font: 14px/1.4 inherit; }
+.pdp-import-report { max-height: 30vh; overflow-y: auto; font-size: 13px; }
+.pdp-import-report p { margin: 2px 0; }
+.pdp-ok { color: #1c7a3a; }
+.pdp-lost { color: #c0392b; }

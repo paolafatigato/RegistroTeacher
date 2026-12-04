@@ -512,6 +512,8 @@ function buildSchedaCard(student, classItem, test) {
   const card = make("div", null, `parent-student-card scheda-card ${result ? gradeTierClass(result.grade) : "not-graded"}`);
   const head = make("div", null, "parent-student-head");
   head.appendChild(make("span", student.name || "Studente", "parent-student-name"));
+  const pdpMark = typeof pdpStar === "function" ? pdpStar(student) : null; // codici PDP: solo per l'insegnante
+  if (pdpMark) head.appendChild(pdpMark);
   head.appendChild(make("span", result ? `Voto ${result.grade}` : "Non ancora valutato", "scheda-card-grade"));
   card.appendChild(head);
   if (!result) return card;

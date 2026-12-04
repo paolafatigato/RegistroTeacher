@@ -1005,6 +1005,7 @@ function renderClassDetail() {
       renderClassDetail();
     });
     studentCell.appendChild(nameInput);
+    if (typeof pdpStar === "function") studentCell.appendChild(pdpStar(student, true)); // sempre: qui si aggiungono i codici (pdp.js)
     row.appendChild(studentCell);
 
     visibleTests.forEach((test) => {
@@ -2476,6 +2477,9 @@ function renderTestTable() {
       saveState();
     });
     studentCell.appendChild(studentInput);
+    // asterisco con i codici PDP (solo per l'insegnante, vedi pdp.js)
+    const pdpMark = typeof pdpStar === "function" ? pdpStar(student) : null;
+    if (pdpMark) studentCell.appendChild(pdpMark);
     
     // Aggiungi click handler per cambiare versione
     studentCell.style.cursor = "pointer";
@@ -4745,6 +4749,7 @@ function buildUndoSnapshot(dataToSave) {
     studentScores: dataToSave.studentScores,
     studentTestVersions: dataToSave.studentTestVersions,
     studentFacilitated: dataToSave.studentFacilitated,
+    studentPdp: dataToSave.studentPdp,
     studentChecks: dataToSave.studentChecks,
     studentParentConfig: dataToSave.studentParentConfig,
   });
@@ -4764,6 +4769,7 @@ function saveState() {
     studentScores: knownMaps.scores,
     studentTestVersions: knownMaps.testVersions,
     studentFacilitated: knownMaps.facilitated,
+    studentPdp: knownMaps.pdp,
     studentChecks: knownMaps.checks,
     studentParentConfig: knownMaps.parentConfig,
   };
@@ -4818,6 +4824,7 @@ function applyUndoSnapshot(snapshotJson) {
   const scores = data.studentScores || {};
   const testVersions = data.studentTestVersions || {};
   const facilitated = data.studentFacilitated || {};
+  const pdp = data.studentPdp || {};
   const checks = data.studentChecks || {};
   const parentConfig = data.studentParentConfig || {};
 
@@ -4832,6 +4839,7 @@ function applyUndoSnapshot(snapshotJson) {
       }
       student.checks = checks[student.id] || {};
       student.parentConfig = parentConfig[student.id] || {};
+      if (pdp[student.id]) student.pdp = pdp[student.id]; else delete student.pdp;
     });
   });
 }
@@ -4948,7 +4956,7 @@ function saveGradingToFirebase() {
 // se contiene uno di questi caratteri il salvataggio veniva rifiutato per intero
 // e i voti restavano solo sul dispositivo (poi sovrascritti dal cloud).
 const FB_ILLEGAL_KEY_CHARS = /[.#$/\[\]]/;
-const FB_STUDENT_MAPS = ["scores", "testVersions", "facilitated", "checks", "parentConfig"];
+const FB_STUDENT_MAPS = ["scores", "testVersions", "facilitated", "checks", "parentConfig", "pdp"];
 const FB_KEY_ESCAPES = { ".": "%2E", "#": "%23", "$": "%24", "/": "%2F", "[": "%5B", "]": "%5D" };
 
 function encodeFbKey(key) {
@@ -5102,6 +5110,7 @@ function buildKnownStudentMaps() {
     facilitated: withKnown(state._studentFacilitated, buildStudentFacilitatedMap()),
     checks: withKnown(state._studentChecks, buildStudentChecksMap()),
     parentConfig: withKnown(state._studentParentConfig, buildStudentParentConfigMap()),
+    pdp: withKnown(state._studentPdp, buildStudentPdpMap()),
   };
 }
 
@@ -5128,6 +5137,7 @@ function remoteToPayload(data) {
     facilitated: mapObjectKeys(raw.facilitated, decodeFbKey),
     checks: mapObjectKeys(raw.checks, decodeFbKey),
     parentConfig: mapObjectKeys(raw.parentConfig, decodeFbKey),
+    pdp: mapObjectKeys(raw.pdp, decodeFbKey),
   });
 }
 
@@ -5319,6 +5329,17 @@ function buildStudentChecksMap() {
   return map;
 }
 
+/** Codici PDP per studente: { studentId: "D7 D8 C6" } (solo per l'insegnante, vedi pdp.js) */
+function buildStudentPdpMap() {
+  const map = {};
+  state.classes.forEach((cls) => {
+    cls.students.forEach((student) => {
+      if (typeof student.pdp === "string" && student.pdp.trim()) map[student.id] = student.pdp.trim();
+    });
+  });
+  return map;
+}
+
 /** Costruisce una mappa { studentId: { testId: { sections, generalComment, published, publishedAt } } }
  *  con le impostazioni della vista Genitori (voto/indicatore/niente per sezione + commento). */
 function buildStudentParentConfigMap() {
@@ -5388,6 +5409,7 @@ function loadState() {
     const studentTestVersions = parsed.studentTestVersions ?? {};
     const studentFacilitated = parsed.studentFacilitated ?? {};
     const studentChecks = parsed.studentChecks ?? {};
+    const studentPdp = parsed.studentPdp ?? {};
     const studentParentConfig = parsed.studentParentConfig ?? {};
 
     // Applica i dati salvati agli studenti già presenti (formato vecchio)
@@ -5412,6 +5434,7 @@ function loadState() {
         if (studentFacilitated[student.id]) {
           student.facilitated = true;
         }
+        if (studentPdp[student.id]) student.pdp = studentPdp[student.id];
       });
     });
 
@@ -5434,6 +5457,7 @@ function loadState() {
       _studentTestVersions: studentTestVersions,
       _studentFacilitated: studentFacilitated,
       _studentChecks: studentChecks,
+      _studentPdp: studentPdp,
       _studentParentConfig: studentParentConfig,
       archivedTests: Array.isArray(parsed.archivedTests) ? parsed.archivedTests : [],
     };
@@ -6036,6 +6060,7 @@ function applyFirebaseGrading(payload) {
   state._studentTestVersions = data.testVersions || {};
   state._studentFacilitated = data.facilitated || {};
   state._studentChecks = data.checks || {};
+  state._studentPdp = data.pdp || {};
   state._studentParentConfig = data.parentConfig || {};
 
   // Applica subito agli studenti già caricati
@@ -6048,6 +6073,7 @@ function applyFirebaseGrading(payload) {
       student.checks = state._studentChecks[student.id] || {};
       student.parentConfig = state._studentParentConfig[student.id] || {};
       student.facilitated = state._studentFacilitated[student.id] === true;
+      if (state._studentPdp[student.id]) student.pdp = state._studentPdp[student.id]; else delete student.pdp;
     });
   });
 
@@ -6072,6 +6098,7 @@ function mergeFirebaseClasses(fbData) {
   const studentFacilitated = knownGrading.facilitated || {};
   const studentChecks = knownGrading.checks || {};
   const studentParentConfig = knownGrading.parentConfig || {};
+  const studentPdp = knownGrading.pdp || {};
 
   // Firebase converte gli array JS in oggetti { "0": {...}, "1": {...} }
   const rawClasses = Array.isArray(fbData) ? fbData : Object.values(fbData);
@@ -6117,6 +6144,7 @@ function mergeFirebaseClasses(fbData) {
             facilitated: studentFacilitated[studentId] === true,
             checks: studentChecks[studentId] || {},
             parentConfig: studentParentConfig[studentId] || {},
+            ...(studentPdp[studentId] ? { pdp: studentPdp[studentId] } : {}),
           };
         });
 
@@ -6133,6 +6161,7 @@ function mergeFirebaseClasses(fbData) {
   state._studentFacilitated = studentFacilitated;
   state._studentChecks = studentChecks;
   state._studentParentConfig = studentParentConfig;
+  state._studentPdp = studentPdp;
   state._cmClassColors = cmColors;
   migrateLegacyFacilitated();
 
