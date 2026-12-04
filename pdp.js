@@ -95,14 +95,15 @@ function setStudentPdp(student, codes) {
 /**
  * Asterisco cliccabile accanto al nome. Senza codici non compare (null),
  * tranne con always=true (vista Classi, dove si possono aggiungere).
+ * Con inline=true è un pulsante con la scritta «PDP» (scheda in Genitori) invece del triangolino nell'angolo.
  */
-function pdpStar(student, always = false) {
+function pdpStar(student, always = false, inline = false) {
   const codes = getStudentPdp(student);
   if (!codes.length && !always) return null;
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "pdp-star" + (codes.length ? "" : " is-empty");
-  btn.textContent = "*";
+  btn.className = "pdp-star" + (inline ? " pdp-star-inline" : "") + (codes.length ? "" : " is-empty");
+  btn.textContent = inline ? "* PDP" : "*";
   btn.title = codes.length ? `PDP: ${codes.join(" ")}` : "Nessun codice PDP: clicca per aggiungerli";
   btn.setAttribute("aria-label", btn.title);
   ["click", "mousedown", "dblclick"].forEach((type) =>
