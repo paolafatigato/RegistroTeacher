@@ -4105,7 +4105,9 @@ th.drop-after { box-shadow: inset -4px 0 0 #2f7df6; }
 .pdp-star:hover { background: var(--glaucous-dark); width: 14px; height: 14px; }
 .pdp-star.is-empty { background: rgba(109, 134, 200, 0.28); }
 .pdp-star.is-empty:hover { background: rgba(109, 134, 200, 0.6); }
-.parent-student-head > .pdp-star { top: 2px; right: 2px; }
+/* in Genitori: pulsante tra il nome e il voto */
+.pdp-star.pdp-star-inline { position: static; width: auto; height: auto; margin: 0 8px; padding: 2px 10px; clip-path: none; border-radius: 999px; background: rgba(109, 134, 200, 0.16); color: var(--glaucous-dark); font: 700 12px/1.4 var(--font-body); }
+.pdp-star.pdp-star-inline:hover { width: auto; height: auto; background: var(--glaucous); color: #fff; }
 .pdp-dialog { max-width: 560px; width: 92vw; padding: 0; border: 0; border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.3); }
 .pdp-dialog::backdrop { background: rgba(0,0,0,.35); }
 .pdp-dialog-inner { padding: 18px 22px; }
