@@ -590,6 +590,8 @@ function init() {
         ? buildTestFromTemplate(_selectedArchivedTestTemplate, name, subject, category)
         : createTest(name, subject, category);
       newTest.classIds = selectedClassIds;
+      // Data di svolgimento: parte da oggi, poi si cambia classe per classe (✏️)
+      newTest.classDates = Object.fromEntries(selectedClassIds.map((cid) => [cid, todayLocalISO()]));
       _selectedArchivedTestTemplate = null;
       state.tests.push(newTest);
       state.selectedTestId = newTest.id;
@@ -1432,7 +1434,11 @@ function renderTestsList() {
       dateIn.value = test.classDates[c.id] || "";
       dateIn.disabled = !chk.checked;
       dateIn.style.cssText = "margin-left:8px;font-size:.85em;border:1px solid #ddd;border-radius:6px;padding:2px 6px;";
-      chk.addEventListener("change", () => { dateIn.disabled = !chk.checked; });
+      chk.addEventListener("change", () => {
+        dateIn.disabled = !chk.checked;
+        // Classe aggiunta ora: proponi oggi (modificabile prima di salvare)
+        if (chk.checked && !dateIn.value) dateIn.value = todayLocalISO();
+      });
       row.appendChild(chk);
       row.appendChild(nameSp);
       row.appendChild(dateIn);
@@ -4711,6 +4717,13 @@ function goToClassroomManager(classId, action) {
   if (action) params.set("action", action);
   const query = params.toString();
   window.open(query ? `${base}?${query}` : base, "_blank", "noopener");
+}
+
+/** Oggi come AAAA-MM-GG nel fuso locale (toISOString userebbe l'ora UTC). */
+function todayLocalISO() {
+  const d = new Date();
+  const two = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
 }
 
 function createId(prefix) {

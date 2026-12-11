@@ -8,6 +8,7 @@
 //   Present simple conversazione → pagina [scaf-ps-oral] (oral-exam.js, il suo CSV ha questi nomi)
 //   Orwell orale      → capitoli/orwell/orwell-oral.js (i nomi delle colonne
 //                       sono gli stessi del suo CSV, così i voti si importano)
+//   Describe an outfit    → pagina [scaf-clothes-outfit-grid]
 // Per aggiungerne una: un nuovo oggetto in TEXTBOOK_TESTS. In "bands" la chiave
 // è il voto (o più voti separati da spazio) e il valore è il giudizio.
 (() => {
@@ -53,6 +54,15 @@
         ["Grammar", { "10": "sempre corretto (do / does, -s, to be / have)", "9 8": "pochi errori", "7 6": "errori, ma si capisce", "5": "molti errori", "4": "solo parole isolate / parla in italiano" }],
         ["Content", { "10": "risponde a tutte le domande viola, con risposte complete e pertinenti", "9 8": "risponde a tutte, qualche informazione manca", "7 6": "risponde, ma in modo parziale o serve aiuto", "5": "risponde a poche domande, o con una parola", "4": "non risponde" }],
         ["Fluency", { "10": "scorrevole: amplia e argomenta ogni risposta (perché, esempi) senza che glielo si chieda", "9 8": "qualche pausa; amplia e argomenta quasi sempre", "7 6": "lenta; risposte brevi (1–2 frasi), risponde e basta, non argomenta; serve un po’ di aiuto; se risponde prima in italiano e poi traduce: 5–6", "5": "molto lenta, risposte di una parola, serve molto aiuto; se risponde prima in italiano e poi traduce: 5–6", "4": "quasi in silenzio" }],
+      ],
+    },
+    {
+      title: "Describe an outfit · Written test",
+      category: "Writing",
+      section: "Outfit",
+      criteria: [
+        ["Contenuto", { "10": "descrizione molto dettagliata: stile, tutti i capi, scarpe e accessori, con colori e particolari", "9": "descrizione dettagliata e quasi completa; i capi hanno almeno 2 aggettivi dove possibile", "8": "dove possibile i capi hanno almeno 2 aggettivi; manca qualche particolare", "7": "più di quanto serve per il 6, ma i capi hanno spesso un solo aggettivo (senza i 2 aggettivi: massimo 7,5)", "6": "almeno: 1 aggettivo di stile, 1 capo della parte superiore, 1 capo della parte inferiore, 2 accessori (cintura, cappello, gioielli, scarpe…)", "5": "manca uno degli elementi richiesti per il 6", "4": "mancano più elementi: pochissime parole sull’outfit" }],
+        ["Grammatica", { "10": "nessun errore", "9": "nessun errore sulla grammatica dell’unità; al massimo errorini su altre parti", "8": "nessun errore di articoli e plurali", "7": "present continuous corretto e verbo avere corretto", "6": "il testo è comprensibile", "5": "comprensibile solo in parte", "4": "non comprensibile, parole isolate o in italiano" }],
       ],
     },
   ];
